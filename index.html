@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maths Expertes - Programme Complet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #08080c;
+            --bg-secondary: #0f0f16;
+            --bg-card: #161622;
+            --bg-elevated: #1e1e30;
+            --text-primary: #f0f0f8;
+            --text-secondary: #a0a0b8;
+            --text-muted: #606078;
+            --accent-primary: #818cf8;
+            --accent-secondary: #6366f1;
+            --accent-glow: rgba(129, 140, 248, 0.3);
+            --accent-alt: #f472b6;
+            --border-color: #2a2a40;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+        }
+
+        h1, h2, h3, h4, h5, h6, .font-display {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .bg-mesh {
+            background-image: 
+                radial-gradient(ellipse 80% 50% at 50% 0%, rgba(129, 140, 248, 0.12), transparent),
+                radial-gradient(ellipse 60% 40% at 100% 100%, rgba(244, 114, 182, 0.08), transparent),
+                radial-gradient(ellipse 40% 30% at 0% 50%, rgba(129, 140, 248, 0.06), transparent);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-alt));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--accent-primary);
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px rgba(129, 140, 248, 0.25);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: var(--bg-primary);
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px var(--accent-glow);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--accent-primary);
+            color: var(--accent-primary);
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+        }
+
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.15;
+            animation: floatUp 50s infinite linear;
+        }
+
+        @keyframes floatUp {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.15; }
+            90% { opacity: 0.15; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .glow-text { text-shadow: 0 0 80px var(--accent-glow); }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .chapter-number {
+            width: 56px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .qr-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(8, 8, 12, 0.95);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .qr-modal.active {
+            display: flex;
+        }
+
+        .qr-modal-content {
+            background: var(--bg-card);
+            border: 2px solid var(--accent-primary);
+            border-radius: 24px;
+            padding: 40px;
+            text-align: center;
+            max-width: 90%;
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .progress-ring {
+            transform: rotate(-90deg);
+            transform-origin: center;
+        }
+
+        .nav-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--border-color);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-dot.active, .nav-dot:hover {
+            background: var(--accent-primary);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .stat-card {
+            background: var(--bg-elevated);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-alt));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-color), transparent);
+            margin: 80px 0;
+        }
+
+        .topic-tag {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        @media (max-width: 768px) {
+            .chapter-number {
+                width: 48px;
+                height: 48px;
+                font-size: 1.25rem;
+            }
+            .stat-number { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body class="bg-mesh min-h-screen">
+    <div class="floating-particles" id="particles" aria-hidden="true"></div>
+
+    <!-- Navigation fixe -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-opacity-90 backdrop-blur-xl border-b border-indigo-900/30" style="background: rgba(8, 8, 12, 0.85);">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-pink-500 flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-display font-bold text-base">Maths Expertes</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center gap-6">
+                    <a href="#programme" class="text-slate-400 hover:text-indigo-400 transition-colors font-semibold">Programme</a>
+                    <a href="#chapitres" class="text-slate-400 hover:text-indigo-400 transition-colors font-semibold">Chapitres</a>
+                    <a href="#ressources" class="text-slate-400 hover:text-indigo-400 transition-colors font-semibold">Ressources</a>
+                </div>
+                <a href="https://eduscol.education.gouv.fr/sites/default/files/document/spe264annexe1158825pdf-84165.pdf" 
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn-secondary text-sm py-2 px-4">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                    </svg>
+                    PDF Officiel
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="relative z-10">
+        <!-- Hero Section -->
+        <header class="pt-36 pb-20 px-4">
+            <div class="max-w-5xl mx-auto text-center">
+                <div class="inline-block mb-8 px-6 py-2 rounded-full border border-indigo-400/30 bg-indigo-500/10">
+                    <span class="font-display text-indigo-300 text-sm font-semibold tracking-wide">Terminale - Specialite Mathematiques</span>
+                </div>
+                
+                <h1 class="font-display text-4xl sm:text-5xl lg:text-7xl font-bold mb-8 leading-tight glow-text">
+                    Mathematiques<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">Expertes</span>
+                </h1>
+                
+                <p class="text-lg sm:text-xl text-slate-400 mb-10 max-w-2xl mx-auto leading-relaxed">
+                    Programme officiel 2024 - 7 chapitres interactifs avec cours, exercices et QCM
+                </p>
+
+                <div class="flex flex-wrap justify-center gap-4">
+                    <a href="#chapitres" class="btn-primary">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                        Explorer les chapitres
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Stats -->
+        <section id="programme" class="py-12 px-4">
+            <div class="max-w-5xl mx-auto">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="stat-card">
+                        <div class="stat-number">7</div>
+                        <p class="text-slate-400 mt-2 font-semibold">Chapitres</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">70+</div>
+                        <p class="text-slate-400 mt-2 font-semibold">Exercices</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">70</div>
+                        <p class="text-slate-400 mt-2 font-semibold">Questions QCM</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">14+</div>
+                        <p class="text-slate-400 mt-2 font-semibold">Algorithmes</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Chapitres -->
+        <section id="chapitres" class="py-16 px-4">
+            <div class="max-w-6xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-4 text-center">Les 7 Chapitres</h2>
+                    <p class="text-center text-slate-400 mb-14 max-w-2xl mx-auto">
+                        Applications interactives conformes au programme officiel de Terminale
+                    </p>
+
+                    <div class="space-y-6">
+                        <!-- Chapitre 1 -->
+                        <article class="card p-6 sm:p-8">
+                            <div class="flex flex-col md:flex-row gap-6">
+                                <div class="chapter-number bg-gradient-to-br from-violet-500 to-purple-600 text-white">1</div>
+                                <div class="flex-1">
+                                    <div class="flex flex-wrap items-center gap-3 mb-3">
+                                        <h3 class="font-display text-xl sm:text-2xl font-bold">Nombres complexes : point de vue algebrique</h3>
+                                    </div>
+                                    <p class="text-slate-400 mb-4">Forme algebrique, conjugue, module, operations, equations du second degre dans C.</p>
+                                    <div class="flex flex-wrap gap-2 mb-5">
+                                        <span class="topic-tag bg-violet-500/20 text-violet-300">z = a + bi</span>
+                                        <span class="topic-tag bg-violet-500/20 text-violet-300">Conjugue</span>
+                                        <span class="topic-tag bg-violet-500/20 text-violet-300">Module</span>
+                                        <span class="topic-tag bg-violet-500/20 text-violet-300">Equations</span>
+                                    </div>
+                                    <div class="flex flex-wrap gap-3">
+                                        <a href="https://lgsp.github.io/me-01-ncpa-zai/" target="_blank" rel="noopener noreferrer" class="btn-primary text-sm py-3 px-5">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                            </svg>
+                                            Ouvrir l'application
+                                        </a>
+                                        <button onclick="openQR('https://lgsp.github.io/me-01-ncpa-zai/', 'Chapitre 1')" class="btn-secondary text-sm py-3 px-5">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                                            </svg>
+                                            QR Code
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Chapitre 2 -->
+                        <article class="card p-6 sm:p-8">
+                            <div class="flex flex-col md:flex-row gap-6">
+                                <div class="chapter-number bg-gradient-to-br from-indigo-500 to-blue-600 text-white">2</div>
+                                <div class="flex-1">
+                                    <div class="flex flex-wrap items-center gap-3 mb-3">
+                                        <h3 class="font-display text-xl sm:text-2xl font-bold">Nombres complexes : point de vue geometrique</h3>
+                                    </div>
+                                    <p class="text-slate-400 mb-4">Plan complexe, affixes, argument, forme trigonometrique et exponentielle.</p>
+                                    <div class="flex flex-wrap gap-2 mb-5">
+                                        <span class="topic-tag bg-indigo-500/20 text-indigo-300">Plan complexe</span>
+                                        <span class="topic-tag bg-indigo-500/20 text-indigo-300">Argument</span>
+                                        <span class="topic-tag bg-indigo-500/20 text-indigo-300">Forme exponentielle</span>
+                                        <span class="topic-tag bg-indigo-500/20 text-indigo-300">Transformations</span>
+                                    </div>
+                                    <div class="flex flex-wrap gap-3">
+                                        <a href="https://lgsp.github.io/me-02-ncpg-zai/" target="_blank" rel="noopener noreferrer" class="btn-primary text-sm py-3 px-5">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                            </svg>
+                                            Ouvrir l'application
+                                        </a>
+                                        <button onclick="openQR('https://lgsp.github.io/me-02-ncpg-zai/', 'Chapitre 2')" class="btn-secondary text-sm py-3 px-5">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                                            </svg>
+                                            QR Code
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Chapitre 3 -->
+                        <article class="card p-6 sm:p-8">
+                            <div class="flex flex-col md:flex-row gap-6">
+                                <div class="chapter-number bg-gradient-to-br from-teal-500 to-cyan-600 text-white">3</div>
+                                <div class="flex-1">
+                                    <div class="flex flex-wrap items-center gap-3 mb-3">
+                                        <h3 class="font-display text-xl sm:text-2xl font-bold">Nombres complexes et trigonometrie</h3>
+                                    </div>
+                                    <p class="text-slate-400 mb-4">Formules d'Euler, formule de Moivre, linearisation, calcul de sommes.</p>
+                                    <div class="flex flex-wrap gap-2 mb-5">
+                                        <span class="topic-tag bg-teal-500/20 text-teal-300">Euler</span>
+                                        <span class="topic-tag bg-teal-500/20 text-teal-300">Moivre</span>
+                                        <span class="topic-tag bg-teal-500/20 text-teal-300">Linearisation</span>
+                                        <span class="topic-tag bg-teal-500/20 text-teal-300">Sommes</span>
+                                    </div>
+                                    <div class="flex flex-wrap gap-3">
+                                        <a href="https://lgsp.github.io/me-03-nct-zai/" target="_blank" rel="noopener noreferrer" class="btn-primary text-sm py-3 px-5">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                            </svg>
+                                            Ouvrir l'application
+                                        </a>
+                                        <button onclick="openQR('https://lgsp.github.io/me-03-nct-zai/', 'Chapitre 3')" class="btn-secondary text-sm py-3 px-5">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                                            </svg>
+                                            QR Code
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Chapitre 4 -->
+                        <article class="card p-6 sm:p-8">
+                            <div class="flex flex-col md:flex-row gap-6">
+                                <div class="chapter-number bg-gradient-to-br from-amber-500 to-orange-600 text-white">4</div>
+                                <div class="flex-1">
+                                    <div class="flex flex-wrap items-center gap-3 mb-3">
+                                        <h3 class="font-display text-xl sm:text-2xl font-bold">Equations polynomiales</h3>
+                                    </div>
+                                    <p class="text-slate-400 mb-4">Racines n-iemes, equations du second degre dans C, factorisation, relations coefficients-racines.</p>
+                                    <div class="flex flex-wrap gap-2 mb-5">
+                                        <span class="topic-tag bg-amber-500/20 text-amber-300">Racines n-iemes</span>
+                                        <span class="topic-tag bg-amber-500/20 text-amber-300">Second degre</span>
+                                        <span class="topic-tag bg-amber-500/20 text-amber-300">Factorisation</span>
+                                        <span class="topic-tag bg-amber-500/20 text-amber-300">Bezout</span>
+                                    </div>
+                                    <div class="flex flex-wrap gap-3">
+                                        <a href="https://lgsp.github.io/me-04-ep-zai/" target="_blank" rel="noopener noreferrer" class="btn-primary text-sm py-3 px-5">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                            </svg>
+                                            Ouvrir l'application
+                                        </a>
+                                        <button onclick="openQR('https://lgsp.github.io/me-04-ep-zai/', 'Chapitre 4')" class="btn-secondary text-sm py-3 px-5">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                                            </svg>
+                                            QR Code
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Chapitre 5 -->
+                        <article class="card p-6 sm:p-8">
+                            <div class="flex flex-col md:flex-row gap-6">
+                                <div class="chapter-number bg-gradient-to-br from-emerald-500 to-green-600 text-white">5</div>
+                                <div class="flex-1">
+                                    <div class="flex flex-wrap items-center gap-3 mb-3">
+                                        <h3 class="font-display text-xl sm:text-2xl font-bold">Utilisation des complexes en geometrie</h3>
+                                    </div>
+                                    <p class="text-slate-400 mb-4">Alignement, orthogonalite, nature de triangles, ensembles de points.</p>
+                                    <div class="flex flex-wrap gap-2 mb-5">
+                                        <span class="topic-tag bg-emerald-500/20 text-emerald-300">Alignement</span>
+                                        <span class="topic-tag bg-emerald-500/20 text-emerald-300">Orthogonalite</span>
+                                        <span class="topic-tag bg-emerald-500/20 text-emerald-300">Triangles</span>
+                                        <span class="topic-tag bg-emerald-500/20 text-emerald-300">Ensembles</span>
+                                    </div>
+                                    <div class="flex flex-wrap gap-3">
+                                        <a href="https://lgsp.github.io/me-05-uncg-zai/" target="_blank" rel="noopener noreferrer" class="btn-primary text-sm py-3 px-5">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                            </svg>
+                                            Ouvrir l'application
+                                        </a>
+                                        <button onclick="openQR('https://lgsp.github.io/me-05-uncg-zai/', 'Chapitre 5')" class="btn-secondary text-sm py-3 px-5">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                                            </svg>
+                                            QR Code
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Chapitre 6 -->
+                        <article class="card p-6 sm:p-8">
+                            <div class="flex flex-col md:flex-row gap-6">
+                                <div class="chapter-number bg-gradient-to-br from-purple-500 to-fuchsia-600 text-white">6</div>
+                                <div class="flex-1">
+                                    <div class="flex flex-wrap items-center gap-3 mb-3">
+                                        <h3 class="font-display text-xl sm:text-2xl font-bold">Arithmetique</h3>
+                                    </div>
+                                    <p class="text-slate-400 mb-4">Divisibilite, PGCD, theoremes de Bezout et Gauss, nombres premiers.</p>
+                                    <div class="flex flex-wrap gap-2 mb-5">
+                                        <span class="topic-tag bg-purple-500/20 text-purple-300">PGCD</span>
+                                        <span class="topic-tag bg-purple-500/20 text-purple-300">Bezout</span>
+                                        <span class="topic-tag bg-purple-500/20 text-purple-300">Gauss</span>
+                                        <span class="topic-tag bg-purple-500/20 text-purple-300">Premiers</span>
+                                    </div>
+                                    <div class="flex flex-wrap gap-3">
+                                        <a href="https://lgsp.github.io/me-06-arithmetic-zai/" target="_blank" rel="noopener noreferrer" class="btn-primary text-sm py-3 px-5">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                            </svg>
+                                            Ouvrir l'application
+                                        </a>
+                                        <button onclick="openQR('https://lgsp.github.io/me-06-arithmetic-zai/', 'Chapitre 6')" class="btn-secondary text-sm py-3 px-5">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                                            </svg>
+                                            QR Code
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Chapitre 7 -->
+                        <article class="card p-6 sm:p-8">
+                            <div class="flex flex-col md:flex-row gap-6">
+                                <div class="chapter-number bg-gradient-to-br from-cyan-500 to-blue-600 text-white">7</div>
+                                <div class="flex-1">
+                                    <div class="flex flex-wrap items-center gap-3 mb-3">
+                                        <h3 class="font-display text-xl sm:text-2xl font-bold">Graphes et matrices</h3>
+                                    </div>
+                                    <p class="text-slate-400 mb-4">Matrice d'adjacence, parcours BFS/DFS, chemins, connexite.</p>
+                                    <div class="flex flex-wrap gap-2 mb-5">
+                                        <span class="topic-tag bg-cyan-500/20 text-cyan-300">Matrice</span>
+                                        <span class="topic-tag bg-cyan-500/20 text-cyan-300">BFS</span>
+                                        <span class="topic-tag bg-cyan-500/20 text-cyan-300">DFS</span>
+                                        <span class="topic-tag bg-cyan-500/20 text-cyan-300">Connexite</span>
+                                    </div>
+                                    <div class="flex flex-wrap gap-3">
+                                        <a href="https://lgsp.github.io/me-07-gm-zai/" target="_blank" rel="noopener noreferrer" class="btn-primary text-sm py-3 px-5">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                            </svg>
+                                            Ouvrir l'application
+                                        </a>
+                                        <button onclick="openQR('https://lgsp.github.io/me-07-gm-zai/', 'Chapitre 7')" class="btn-secondary text-sm py-3 px-5">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                                            </svg>
+                                            QR Code
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Ressources -->
+        <section id="ressources" class="py-16 px-4">
+            <div class="max-w-5xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-10 text-center">Ressources</h2>
+
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="card p-6 text-center">
+                            <div class="w-14 h-14 mx-auto mb-4 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+                                <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                </svg>
+                            </div>
+                            <h3 class="font-display text-lg font-bold mb-2">Programme officiel</h3>
+                            <p class="text-slate-400 text-sm mb-4">BO special n°8 du 25 juillet 2019</p>
+                            <a href="https://eduscol.education.gouv.fr/sites/default/files/document/spe264annexe1158825pdf-84165.pdf" 
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="btn-secondary text-sm py-2 px-4">Telecharger PDF</a>
+                        </div>
+
+                        <div class="card p-6 text-center">
+                            <div class="w-14 h-14 mx-auto mb-4 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center">
+                                <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.545-2.91 2.91l-2.09.34a1 1 0 00-.84.99V15m0 3v1m0-10V6a2 2 0 012-2h8a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2v-2"/>
+                                </svg>
+                            </div>
+                            <h3 class="font-display text-lg font-bold mb-2">Questions</h3>
+                            <p class="text-slate-400 text-sm mb-4">Formulaire Google Form</p>
+                            <button onclick="openQR('https://docs.google.com/forms/d/e/1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA/viewform', 'Questions')" class="btn-secondary text-sm py-2 px-4">Acceder</button>
+                        </div>
+
+                        <div class="card p-6 text-center">
+                            <div class="w-14 h-14 mx-auto mb-4 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center">
+                                <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                            <h3 class="font-display text-lg font-bold mb-2">Rendez-vous</h3>
+                            <p class="text-slate-400 text-sm mb-4">Prendre RDV via Calendly</p>
+                            <button onclick="openQR('https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min', 'Rendez-vous')" class="btn-secondary text-sm py-2 px-4">Acceder</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-12 px-4 border-t border-indigo-900/20">
+        <div class="max-w-6xl mx-auto text-center">
+            <p class="text-slate-500 text-sm">Mathematiques Expertes - Programme officiel 2024</p>
+            <p class="text-slate-600 text-xs mt-2">Applications interactives pour le lycee</p>
+        </div>
+    </footer>
+
+    <!-- QR Modal -->
+    <div id="qr-modal" class="qr-modal" onclick="closeQR(event)">
+        <div class="qr-modal-content" onclick="event.stopPropagation()">
+            <h3 id="qr-title" class="font-display text-2xl font-bold mb-6"></h3>
+            <img id="qr-image" class="mx-auto mb-6 rounded-xl" alt="QR Code"/>
+            <p id="qr-url" class="text-slate-400 text-sm mb-6 break-all"></p>
+            <button onclick="closeQRDirect()" class="btn-secondary">Fermer</button>
+        </div>
+    </div>
+
+    <script>
+        // Particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const colors = ['#818cf8', '#f472b6', '#22d3ee', '#a78bfa', '#fb923c'];
+            for (let i = 0; i < 25; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                const size = 3 + Math.random() * 6;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.animationDelay = Math.random() * 50 + 's';
+                particle.style.animationDuration = (45 + Math.random() * 20) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Reveal on scroll
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => entry.target.classList.add('visible'), index * 100);
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        // QR Modal
+        function openQR(url, title) {
+            const modal = document.getElementById('qr-modal');
+            document.getElementById('qr-title').textContent = title;
+            document.getElementById('qr-url').textContent = url;
+            document.getElementById('qr-image').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeQR(event) {
+            if (event.target.id === 'qr-modal') {
+                document.getElementById('qr-modal').classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function closeQRDirect() {
+            document.getElementById('qr-modal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // Keyboard escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeQRDirect();
+        });
+
+        // Init
+        document.addEventListener('DOMContentLoaded', createParticles);
+    </script>
+</body>
+</html>
